@@ -1,0 +1,159 @@
+research_company:
+  description: >
+    Research the following target company using public web sources.
+
+    COMPANY NAME:
+    {company_name}
+
+    OPTIONAL WEBSITE HINT:
+    {company_website}
+
+    If no company name is provided, return a short note saying that company research was skipped.
+
+    Gather and synthesise:
+    - Official company website if identifiable
+    - What the company does: products, services, markets, and customer types
+    - Mission, values, and culture signals
+    - Recent initiatives, announcements, funding, launches, hiring themes, or strategic priorities
+    - Any evidence that connects to the target role or function
+    - 5–8 high-value facts that can be safely referenced in a cover letter
+
+    Requirements:
+    - Prefer official sources and recent public information when available
+    - Keep a short source list with URLs or domains used
+    - Do not speculate beyond the evidence returned by the tools
+  expected_output: >
+    A markdown company brief with sections: Company Snapshot, Products/Services,
+    Culture & Values Signals, Recent Priorities, Role-Relevant Signals, Facts Safe to Mention,
+    and Sources Consulted.
+  agent: company_researcher
+
+analyse_jd:
+  description: >
+    Analyse the following job description thoroughly.
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    Extract and return a structured role profile containing:
+    - Job title and seniority level
+    - Top 5 must-have technical skills (with exact phrasing from the JD)
+    - Top 5 must-have soft skills or competencies
+    - Nice-to-have skills (list all mentioned)
+    - Key responsibilities (summarised, max 6 bullets)
+    - ATS keywords: exact phrases likely used in automated screening
+    - Tone and culture signals
+    - Any unusual requirements worth noting
+  expected_output: >
+    A structured role profile in markdown with clearly labelled sections:
+    Job Title, Seniority Level, Must-Have Skills, Nice-to-Haves,
+    Key Responsibilities, ATS Keywords, Culture Signals, and Red Flags.
+  agent: jd_analyst
+
+build_strategy:
+  description: >
+    You have three inputs: the company research brief, the role profile from the JD analysis,
+    and the candidate's current resume.
+
+    CANDIDATE RESUME:
+    {candidate_resume}
+
+    Produce a detailed strategy brief that instructs the writers on exactly what to do.
+    Address:
+    - Which existing experiences map strongly to must-have skills
+    - Which experiences are irrelevant and should be de-emphasised
+    - Skill gaps and how to handle each without inventing facts
+    - Bullet points that need rewriting
+    - ATS keywords to weave in naturally
+    - Which company facts are worth referencing in the cover letter
+    - Recommended resume length and section order
+  expected_output: >
+    A strategy brief in markdown with sections: Strengths to Amplify,
+    Content to Remove, Gap Analysis, Bullets to Rewrite, ATS Keywords to Include,
+    Cover Letter Angles, and Structural Recommendations.
+  agent: resume_strategist
+  context:
+    - research_company
+    - analyse_jd
+
+write_resume:
+  description: >
+    Using the strategy brief and the original resume, produce a fully rewritten, tailored resume.
+
+    ORIGINAL RESUME:
+    {candidate_resume}
+
+    Hard constraints:
+    - Only use information explicitly supported by the original resume
+    - Keep contact details exactly as provided when present
+    - Do not invent metrics, tools, dates, titles, employers, publications, or certifications
+    - If a section is too long, condense it rather than dropping high-signal content blindly
+
+    Writing instructions:
+    - Use active voice and strong action verbs throughout
+    - Never use "responsible for", "helped with", or passive constructions
+    - Quantify achievements wherever the original data allows
+    - Integrate ATS keywords naturally
+    - Keep to the recommended length from the strategy brief
+    - Format in clean markdown: sections, bullet points, no tables
+  expected_output: >
+    A complete, publication-ready resume in markdown. Sections should
+    include: Contact Info, Summary, Experience, Skills, and Education.
+    Add selected sections such as Publications or Awards only if they materially strengthen fit.
+  agent: resume_writer
+  context:
+    - analyse_jd
+    - build_strategy
+
+write_cover_letter:
+  description: >
+    Write a professional one-page cover letter tailored to the role and company.
+
+    COMPANY NAME:
+    {company_name}
+
+    USER PREFERENCE:
+    Generate a cover letter only if requested. If cover letter generation was not requested,
+    return exactly: COVER LETTER SKIPPED.
+
+    Requirements:
+    - Use only facts supported by the original resume, JD analysis, and company research brief
+    - Sound specific to the company and role, not generic
+    - Keep it concise: 4 to 6 paragraphs maximum
+    - Avoid exaggerated praise and avoid unsupported claims about the company
+    - Do not fabricate names of recruiters, offices, projects, or internal teams
+    - Use standard business-letter markdown formatting
+  expected_output: >
+    A professional cover letter in markdown, or exactly COVER LETTER SKIPPED.
+  agent: cover_letter_writer
+  context:
+    - research_company
+    - analyse_jd
+    - build_strategy
+    - write_resume
+
+qa_review:
+  description: >
+    Perform a comprehensive quality review of the tailored application package.
+
+    Check both the resume and the cover letter.
+
+    Review criteria:
+    1. Consistency with the original resume
+    2. Factual alignment and unsupported claims
+    3. Tone coherence and professionalism
+    4. ATS keyword coverage in the resume
+    5. Company-specificity and credibility in the cover letter
+    6. Formatting and readability
+    7. Red flags that may weaken the application
+
+    Be specific in your findings and quote exact text when there is an issue.
+  expected_output: >
+    A QA report in markdown with sections: RESUME REVIEW, COVER LETTER REVIEW,
+    ISSUES FOUND, and OVERALL ASSESSMENT.
+  agent: qa_reviewer
+  context:
+    - research_company
+    - analyse_jd
+    - write_resume
+    - write_cover_letter
